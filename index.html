@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do List</title>
+    <style>
+        body {
+            background: #d085dfaf;
+        }
+        .todo-app {
+            max-width: 480px;
+            margin: 40px auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        #todo-input {
+            flex: 1;
+            padding: 10px;
+        }
+
+        #add-btn {
+            padding: 10px 16px;
+            cursor: pointer;
+            background: rgb(2, 13, 67);
+            color: white;
+            border-radius: 20px;
+        }
+
+        #todo-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 16px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through double black;
+        }
+
+        .delete-btn {
+            margin-left: auto;
+            border: none;
+            background: red;
+            padding: 6px 10px;
+            cursor: pointer;
+            border-radius: 7px;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="todo-app">
+        <h1>My To-Do Lists</h1>
+
+        <div class="input-row">
+            <input id="todo-input" type="text" placeholder="New task..." />
+            <button id="add-btn">➕</button>
+        </div>
+
+        <ul id="todo-list"></ul>
+    </div>
+
+
+    <script>
+        const input = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const list = document.getElementById('todo-list');
+
+        let todos = []; //each item: {id: number, text: string, done: boolean}
+
+        function addTask() {
+            const text = input.value.trim();
+            if (!text)
+                return;
+
+            const newTodo = {
+                id: Date.now(),
+                text,
+                done: false
+            };
+            todos.push(newTodo);
+            input.value = '';
+            render();
+            save(); //(will work after Step 9)
+        }
+
+        addBtn.addEventListener('click', addTask);
+        // Allow pressing Enter
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        function render() {
+            list.innerHTML = ''; // clear
+
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = 'todo-item';
+                li.dataset.id = todo.id;
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = todo.done;
+                checkbox.className = 'toggle';
+
+                const span = document.createElement('span');
+                span.className = 'todo-text' + (todo.done ? ' completed' : '');
+                span.textContent = todo.text;
+
+                const del = document.createElement('button');
+                del.className = 'delete-btn';
+                del.textContent = '❌';
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(del);
+                list.appendChild(li);
+            });
+        }
+
+        list.addEventListener('click', (e) => {
+            const li = e.target.closest('li');
+            if (!li) return;
+            const id = Number(li.dataset.id);
+
+            //Delete
+            if (e.target.classList.contains('delete-btn')) {
+                todos = todos.filter(t => t.id !== id);
+                render();
+                save();
+            }
+        });
+
+        list.addEventListener('change', (e) => {
+            if (!e.target.classList.contains('toggle')) return;
+            const li = e.target.closest('li');
+            const id = Number(li.dataset.id);
+
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.done = e.target.checked;
+                render();
+                save();
+            }
+        });
+
+        // Disable add button when empty
+        function updateAddState() {
+            addBtn.disabled = input.value.trim() === '';
+        }
+        input.addEventListener('input', updateAddState);
+        updateAddState();
+
+        // save to and load from Local Storage
+        function save() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function load() {
+            const raw = localStorage.getItem('todos');
+            todos = raw ? JSON.parse(raw) : [];
+        }
+        load();
+        render(); // call once on page load
+    </script>
+</body>
+
+</html>

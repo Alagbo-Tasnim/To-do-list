@@ -7,7 +7,8 @@
     <title>To-do List</title>
     <style>
         body {
-            background: #d085dfaf;
+            background: black;
+            color: white;
         }
         .todo-app {
             max-width: 480px;
@@ -28,9 +29,14 @@
         #add-btn {
             padding: 10px 16px;
             cursor: pointer;
-            background: rgb(2, 13, 67);
+            background: black;
             color: white;
             border-radius: 20px;
+            border: none;
+        }
+
+        #add-btn:hover {
+            background: green;
         }
 
         #todo-list {
@@ -53,14 +59,14 @@
         .delete-btn {
             margin-left: auto;
             border: none;
-            background: red;
+            background: black;
             padding: 6px 10px;
             cursor: pointer;
             border-radius: 7px;
         }
 
         .delete-btn:hover {
-            background: darkred;
+            background: red;
         }
     </style>
 </head>
@@ -68,7 +74,7 @@
 <body>
 
     <div class="todo-app">
-        <h1>My To-Do Lists</h1>
+        <h1>📝My To-Do Lists</h1>
 
         <div class="input-row">
             <input id="todo-input" type="text" placeholder="New task..." />
@@ -127,7 +133,7 @@
 
                 const del = document.createElement('button');
                 del.className = 'delete-btn';
-                del.textContent = '❌';
+                del.textContent = '🗑️';
 
                 li.appendChild(checkbox);
                 li.appendChild(span);
